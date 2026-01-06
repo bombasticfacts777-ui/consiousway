@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ConsciousWay - Sustainable Living Companion</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        [x-cloak] { display: none !important; }
+        .gradient-primary {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        .gradient-premium {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+        .pulse-glow {
+            animation: pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .7; }
+        }
+        .scanner-frame {
+            border: 2px solid #10b981;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100" x-cloak>
+    <div x-data="app()" class="min-h-screen flex flex-col">
+        <!-- Header Navigation -->
+        <header class="gradient-primary text-white shadow-lg sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v2h8v-2zM2 8a2 2 0 11-4 0 2 2 0 014 0zM18 15v2H8v-2a6 6 0 0112 0z"></path>
+                        </svg>
+                        <h1 class="text-2xl font-bold">ConsciousWay</h1>
+                    </div>
+                    
+                    <nav class="flex items-center gap-6">
+                        <button @click="currentPage = 'home'" :class="currentPage === 'home' ? 'border-b-2 border-white' : 'hover:text-green-100'" class="pb-1 transition">Home</button>
+                        <button @click="currentPage = 'scanner'" :class="currentPage === 'scanner' ? 'border-b-2 border-white' : 'hover:text-green-100'" class="pb-1 transition">Scanner</button>
+                        <button @click="currentPage = 'pantry'" :class="currentPage === 'pantry' ? 'border-b-2 border-white' : 'hover:text-green-100'" class="pb-1 transition">Pantry</button>
+                        <button @click="currentPage = 'premium'" :class="currentPage === 'premium' ? 'border-b-2 border-white' : 'hover:text-green-100'" class="pb-1 transition">Premium</button>
+                        
+                        <div class="ml-4 flex items-center gap-2 bg-white/20 rounded-full px-4 py-2">
+                            <span x-text="userProfile.name" class="text-sm"></span>
+                            <span class="text-xs bg-white/30 rounded-full px-2 py-1" x-text="userProfile.isPremium ? '⭐ Premium' : 'Free'"></span>
+                        </div>
+                    </nav>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Home Page -->
+            <section x-show="currentPage === 'home'" class="space-y-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Welcome Card -->
+                    <div class="md:col-span-2 gradient-primary text-white rounded-lg shadow-xl p-8 card-hover">
+                        <h2 class="text-3xl font-bold mb-4">Welcome to ConsciousWay</h2>
+                        <p class="text-green-50 mb-6">Your personal guide to sustainable living. Track products, manage your pantry, and make eco-friendly choices with confidence.</p>
+                        <div class="space-y-3">
+                            <button @click="currentPage = 'scanner'" class="bg-white text-green-600 px-6 py-2 rounded-lg font-semibold hover:bg-green-50 transition w-full sm:w-auto">
+                                📱 Scan Product
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Stats Card -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Your Stats</h3>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Products Scanned</span>
+                                <span class="text-2xl font-bold text-green-600" x-text="scanHistory.length"></span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Pantry Items</span>
+                                <span class="text-2xl font-bold text-green-600" x-text="pantryItems.length"></span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Eco Score</span>
+                                <span class="text-2xl font-bold text-green-600" x-text="calculateEcoScore() + '%'"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Features Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                        <div class="text-4xl mb-4">📱</div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Smart Scanner</h3>
+                        <p class="text-gray-600">Scan product barcodes to instantly get sustainability ratings and eco-impact details.</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                        <div class="text-4xl mb-4">🛒</div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Pantry Manager</h3>
+                        <p class="text-gray-600">Track your household items, expiration dates, and get eco-friendly substitution suggestions.</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                        <div class="text-4xl mb-4">👑</div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Premium Dashboard</h3>
+                        <p class="text-gray-600">Advanced analytics, personalized recommendations, and exclusive eco-lifestyle tips.</p>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Recent Scans</h3>
+                    <div class="space-y-3">
+                        <template x-for="(scan, index) in scanHistory.slice(0, 5)" :key="index">
+                            <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                                <div>
+                                    <p class="font-semibold text-gray-800" x-text="scan.name"></p>
+                                    <p class="text-sm text-gray-500" x-text="scan.date"></p>
+                                </div>
+                                <span :class="scan.ecoScore >= 7 ? 'bg-green-100 text-green-800' : scan.ecoScore >= 5 ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'" class="px-3 py-1 rounded-full text-sm font-semibold">
+                                    <span x-text="scan.ecoScore"></span>/10
+                                </span>
+                            </div>
+                        </template>
+                        <template x-if="scanHistory.length === 0">
+                            <p class="text-gray-500 text-center py-4">No scans yet. Start by scanning a product!</p>
+                        </template>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Scanner Page -->
+            <section x-show="currentPage === 'scanner'" class="space-y-6">
+                <div class="bg-white rounded-lg shadow-lg p-8">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-6">Product Scanner</h2>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <!-- Scanner Input -->
+                        <div class="space-y-4">
+                            <div class="scanner-frame rounded-lg p-6 bg-gradient-to-br from-green-50 to-emerald-50">
+                                <p class="text-sm text-gray-600 mb-4">Enter a product barcode or name:</p>
+                                <input 
+                                    x-model="scanner.input" 
+                                    @keyup.enter="scanProduct()" 
+                                    placeholder="e.g., 8718206000059 or Product Name"
+                                    class="w-full px-4 py-3 border-2 border-green-300 rounded-lg focus:outline-none focus:border-green-600 mb-4"
+                                >
+                                <button 
+                                    @click="scanProduct()"
+                                    class="w-full gradient-primary text-white px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition"
+                                >
+                                    📸 Scan Product
+                                </button>
+                            </div>
+
+                            <div x-show="scanner.recentScans.length > 0" class="bg-gray-50 rounded-lg p-4">
+                                <h4 class="font-semibold text-gray-800 mb-3">Quick Scans</h4>
+                                <div class="space-y-2">
+                                    <template x-for="scan in scanner.recentScans.slice(0, 3)" :key="scan.barcode">
+                                        <button 
+                                            @click="selectProductFromRecent(scan)"
+                                            class="w-full text-left p-2 hover:bg-gray-200 rounded transition"
+                                        >
+                                            <p class="font-medium text-gray-800" x-text="scan.name"></p>
+                                            <p class="text-xs text-gray-500" x-text="scan.barcode"></p>
+                                        </button>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Product Details -->
+                        <div x-show="scanner.currentProduct" class="space-y-4">
+                            <div class="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-lg p-6 border-2 border-blue-200">
+                                <h3 class="text-2xl font-bold text-gray-800 mb-2" x-text="scanner.currentProduct?.name"></h3>
+                                <p class="text-sm text-gray-600 mb-4">Barcode: <span x-text="scanner.currentProduct?.barcode" class="font-mono"></span></p>
+                                
+                                <div class="mb-6">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-semibold text-gray-700">Eco Score</span>
+                                        <span class="text-3xl font-bold" :class="scanner.currentProduct?.ecoScore >= 7 ? 'text-green-600' : scanner.currentProduct?.ecoScore >= 5 ? 'text-yellow-600' : 'text-red-600'" x-text="scanner.currentProduct?.ecoScore + '/10'"></span>
+                                    </div>
+                                    <div class="w-full bg-gray-300 rounded-full h-3 overflow-hidden">
+                                        <div :style="`width: ${(scanner.currentProduct?.ecoScore || 0) * 10}%`" :class="scanner.currentProduct?.ecoScore >= 7 ? 'bg-green-500' : scanner.currentProduct?.ecoScore >= 5 ? 'bg-yellow-500' : 'bg-red-500'" class="h-full rounded-full transition-all duration-500"></div>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-3 mb-6">
+                                    <div class="flex items-start gap-2">
+                                        <span class="text-lg mt-1" x-text="scanner.currentProduct?.ecoScore >= 7 ? '✅' : '⚠️'"></span>
+                                        <div>
+                                            <p class="font-semibold text-gray-800">Sustainability</p>
+                                            <p class="text-sm text-gray-600" x-text="scanner.currentProduct?.sustainability"></p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start gap-2">
+                                        <span class="text-lg mt-1">♻️</span>
+                                        <div>
+                                            <p class="font-semibold text-gray-800">Packaging</p>
+                                            <p class="text-sm text-gray-600" x-text="scanner.currentProduct?.packaging"></p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start gap-2">
+                                        <span class="text-lg mt-1">🌱</span>
+                                        <div>
+                                            <p class="font-semibold text-gray-800">Carbon Impact</p>
+                                            <p class="text-sm text-gray-600" x-text="scanner.currentProduct?.carbonImpact"></p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button 
+                                    @click="addToPantry(scanner.currentProduct)"
+                                    class="w-full bg-green-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-green-700 transition"
+                                >
+                                    ➕ Add to Pantry
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Suggested Alternatives -->
+                <div x-show="scanner.currentProduct" class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">🌿 Eco-Friendly Alternatives</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <template x-for="alt in scanner.currentProduct?.alternatives || []" :key="alt.name">
+                            <div class="border-2 border-green-300 rounded-lg p-4 card-hover">
+                                <h4 class="font-semibold text-gray-800 mb-2" x-text="alt.name"></h4>
+                                <p class="text-sm text-gray-600 mb-3" x-text="alt.description"></p>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-green-600 font-bold" x-text="alt.ecoScore + '/10'"></span>
+                                    <span class="text-xs text-gray-500" x-text="'+' + alt.ecoImprovement + '% better'"></span>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pantry Page -->
+            <section x-show="currentPage === 'pantry'" class="space-y-6">
+                <div class="bg-white rounded-lg shadow-lg p-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-3xl font-bold text-gray-800">My Pantry</h2>
+                        <div class="flex gap-2">
+                            <input 
+                                x-model="pantry.searchQuery" 
+                                placeholder="Search items..."
+                                class="px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-green-600"
+                            >
+                            <button 
+                                @click="pantry.sortBy = pantry.sortBy === 'date' ? 'name' : 'date'"
+                                class="gradient-primary text-white px-4 py-2 rounded-lg font-semibold hover:opacity-90 transition"
+                            >
+                                <span x-text="pantry.sortBy === 'date' ? '📅 Sort by Date' : '📝 Sort by Name'"></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <template x-if="pantryItems.length > 0">
+                        <div class="space-y-3">
+                            <template x-for="(item, index) in filteredPantryItems()" :key="index">
+                                <div class="flex justify-between items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                                    <div class="flex-1">
+                                        <p class="font-semibold text-gray-800" x-text="item.name"></p>
+                                        <div class="flex gap-4 text-sm text-gray-600 mt-1">
+                                            <span>Added: <span x-text="item.dateAdded" class="font-mono"></span></span>
+                                            <span x-show="item.expiryDate">Expires: <span x-text="item.expiryDate" :class="isExpiringSoon(item.expiryDate) ? 'text-red-600 font-semibold' : 'text-green-600'" class="font-mono"></span></span>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <span :class="item.ecoRating >= 7 ? 'bg-green-100 text-green-800' : item.ecoRating >= 5 ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'" class="px-3 py-1 rounded-full text-sm font-semibold">
+                                            <span x-text="item.ecoRating"></span>/10
+                                        </span>
+                                        <button 
+                                            @click="removePantryItem(index)"
+                                            class="text-red-600 hover:text-red-800 font-bold text-lg transition"
+                                        >
+                                            ✕
+                                        </button>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                    <template x-if="pantryItems.length === 0">
+                        <div class="text-center py-12">
+                            <p class="text-gray-500 text-lg mb-4">Your pantry is empty</p>
+                            <button 
+                                @click="currentPage = 'scanner'"
+                                class="gradient-primary text-white px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition"
+                            >
+                                📱 Start Scanning Products
+                            </button>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Pantry Stats -->
+                <div x-show="pantryItems.length > 0" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <p class="text-gray-600 text-sm mb-2">Total Items</p>
+                        <p class="text-4xl font-bold text-green-600" x-text="pantryItems.length"></p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <p class="text-gray-600 text-sm mb-2">Average Eco Score</p>
+                        <p class="text-4xl font-bold text-blue-600" x-text="calculateAveragePantryEcoScore().toFixed(1)"></p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <p class="text-gray-600 text-sm mb-2">Items Expiring Soon</p>
+                        <p class="text-4xl font-bold text-orange-600" x-text="countExpiringItems()"></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Premium Dashboard -->
+            <section x-show="currentPage === 'premium'" class="space-y-6">
+                <!-- Premium Lock / Unlock -->
+                <div x-show="!userProfile.isPremium" class="gradient-premium text-white rounded-lg shadow-xl p-8 text-center">
+                    <h2 class="text-3xl font-bold mb-4">🌟 Unlock Premium Features</h2>
+                    <p class="text-orange-50 mb-6 max-w-2xl mx-auto">Get exclusive access to advanced analytics, personalized recommendations, and eco-lifestyle insights to maximize your sustainable living impact.</p>
+                    <button 
+                        @click="upgradeToPremium()"
+                        class="bg-white text-orange-600 px-8 py-3 rounded-lg font-bold text-lg hover:bg-orange-50 transition inline-block"
+                    >
+                        🚀 Upgrade Now ($9.99/month)
+                    </button>
+                </div>
+
+                <template x-if="userProfile.isPremium">
+                    <!-- Premium Dashboard Content -->
+                    <div class="space-y-6">
+                        <!-- Header -->
+                        <div class="gradient-premium text-white rounded-lg shadow-xl p-8">
+                            <h2 class="text-3xl font-bold mb-2">💎 Premium Dashboard</h2>
+                            <p class="text-orange-50">Advanced insights and personalized recommendations for your sustainable lifestyle</p>
+                        </div>
+
+                        <!-- Analytics Grid -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                            <div class="bg-white rounded-lg shadow-lg p-6">
+                                <p class="text-gray-600 text-sm mb-2">Total Carbon Saved</p>
+                                <p class="text-3xl font-bold text-green-600" x-text="calculateCarbonSaved() + ' kg'"></p>
+                            </div>
+                            <div class="bg-white rounded-lg shadow-lg p-6">
+                                <p class="text-gray-600 text-sm mb-2">Sustainability Rating</p>
+                                <p class="text-3xl font-bold text-blue-600" x-text="calculateSustainabilityRating() + '%'"></p>
+                            </div>
+                            <div class="bg-white rounded-lg shadow-lg p-6">
+                                <p class="text-gray-600 text-sm mb-2">Eco Achievements</p>
+                                <p class="text-3xl font-bold text-purple-600" x-text="userProfile.achievements.length"></p>
+                            </div>
+                            <div class="bg-white rounded-lg shadow-lg p-6">
+                                <p class="text-gray-600 text-sm mb-2">Community Impact</p>
+                                <p class="text-3xl font-bold text-indigo-600" x-text="userProfile.communityScore + '%'"></p>
+                            </div>
+                        </div>
+
+                        <!-- Achievements -->
+                        <div class="bg-white rounded-lg shadow-lg p-6">
+                            <h3 class="text-xl font-semibold text-gray-800 mb-4">🏆 Achievements Unlocked</h3>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                <template x-for="achievement in userProfile.achievements" :key="achievement.id">
+                                    <div class="bg-gradient-to-br from-yellow-50 to-orange-50 rounded-lg p-4 text-center border-2 border-yellow-300">
+                                        <p class="text-3xl mb-2" x-text="achievement.icon"></p>
+                                        <p class="font-semibold text-gray-800 text-sm" x-text="achievement.name"></p>
+                                        <p class="text-xs text-gray-600 mt-1" x-text="achievement.description"></p>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- Personalized Recommendations -->
+                        <div class="bg-white rounded-lg shadow-lg p-6">
+                            <h3 class="text-xl font-semibold text-gray-800 mb-4">💡 Personalized Recommendations</h3>
+                            <div class="space-y-4">
+                                <template x-for="(rec, index) in calculatePersonalizedRecommendations()" :key="index">
+                                    <div class="border-l-4 border-green-500 bg-green-50 p-4 rounded-r-lg">
+                                        <h4 class="font-semibold text-gray-800 mb-1" x-text="rec.title"></h4>
+                                        <p class="text-gray-700 text-sm" x-text="rec.description"></p>
+                                        <p class="text-xs text-green-700 mt-2 font-semibold" x-text="'Impact: ' + rec.impact"></p>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- Sustainability Trends -->
+                        <div class="bg-white rounded-lg shadow-lg p-6">
+                            <h3 class="text-xl font-semibold text-gray-800 mb-4">📈 Your Sustainability Trend</h3>
+                            <div class="space-y-3">
+                                <template x-for="(week, index) in generateWeeklyTrend()" :key="index">
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-gray-700" x-text="'Week ' + (index + 1)"></span>
+                                        <div class="flex-1 mx-4 bg-gray-300 rounded-full h-2 overflow-hidden">
+                                            <div :style="`width: ${week}%`" class="bg-gradient-to-r from-yellow-400 to-green-500 h-full rounded-full"></div>
+                                        </div>
+                                        <span class="text-sm font-semibold text-gray-700 w-12 text-right" x-text="week + '%'"></span>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- Cancel Premium -->
+                        <div class="bg-red-50 border-2 border-red-300 rounded-lg p-6 text-center">
+                            <p class="text-gray-700 mb-4">Want to go back to free plan?</p>
+                            <button 
+                                @click="downgradeToPremium()"
+                                class="bg-red-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-red-700 transition"
+                            >
+                                Downgrade Plan
+                            </button>
+                        </div>
+                    </div>
+                </template>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-gray-800 text-gray-300 py-8 mt-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                    <div>
+                        <h4 class="text-white font-bold mb-4">ConsciousWay</h4>
+                        <p class="text-sm">Making sustainable living accessible to everyone.</p>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-bold mb-4">Features</h4>
+                        <ul class="space-y-2 text-sm">
+                            <li><a href="#" class="hover:text-white transition">Product Scanner</a></li>
+                            <li><a href="#" class="hover:text-white transition">Pantry Manager</a></li>
+                            <li><a href="#" class="hover:text-white transition">Analytics</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-bold mb-4">About</h4>
+                        <ul class="space-y-2 text-sm">
+                            <li><a href="#" class="hover:text-white transition">Our Mission</a></li>
+                            <li><a href="#" class="hover:text-white transition">Contact</a></li>
+                            <li><a href="#" class="hover:text-white transition">Blog</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-bold mb-4">Legal</h4>
+                        <ul class="space-y-2 text-sm">
+                            <li><a href="#" class="hover:text-white transition">Privacy Policy</a></li>
+                            <li><a href="#" class="hover:text-white transition">Terms of Service</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="border-t border-gray-700 pt-8 text-sm text-center">
+                    <p>&copy; 2026 ConsciousWay. Making the world more sustainable, one scan at a time. 🌍💚</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        function app() {
+            return {
+                currentPage: 'home',
+                userProfile: {
+                    name: 'Alex Green',
+                    isPremium: false,
+                    achievements: [],
+                    communityScore: 65
+                },
+                scanner: {
+                    input: '',
+                    currentProduct: null,
+                    recentScans: []
+                },
+                pantryItems: [],
+                scanHistory: [],
+                pantry: {
+                    searchQuery: '',
+                    sortBy: 'date'
+                },
+
+                // Database of sample products for realistic scanning
+                productDatabase: [
+                    {
+                        barcode: '8718206000059',
+                        name: 'Organic Bananas',
+                        ecoScore: 8,
+                        sustainability: 'Certified organic, no pesticides, locally sourced within 200km',
+                        packaging: 'No plastic packaging, natural paper wrapper',
+                        carbonImpact: 0.3 kg CO2 per unit',
+                        alternatives: [
+                            { name: 'Fair Trade Bananas', description: 'Support ethical farming practices', ecoScore: 9, ecoImprovement: 12 },
+                            { name: 'Seasonal Apples', description: 'Lower transportation emissions', ecoScore: 8, ecoImprovement: 8 }
+                        ]
+                    },
+                    {
+                        barcode: '5010477348472',
+                        name: 'Plastic Bottled Water',
+                        ecoScore: 3,
+                        sustainability: 'High plastic waste contributor, single-use packaging',
+                        packaging: 'Single-use plastic PET bottle',
+                        carbonImpact: '2.5 kg CO2 per bottle',
+                        alternatives: [
+                            { name: 'Reusable Water Bottle', description: 'Stainless steel, lasts 10+ years', ecoScore: 9, ecoImprovement: 65 },
+                            { name: 'Water Filter Pitcher', description: 'Reduce plastic, clean tap water', ecoScore: 8, ecoImprovement: 60 }
+                        ]
+                    },
+                    {
+                        barcode: '5014202002027',
+                        name: 'Eco-Friendly Soap Bar',
+                        ecoScore: 9,
+                        sustainability: 'Biodegradable, natural ingredients, zero-waste packaging',
+                        packaging: 'Recyclable cardboard, plastic-free',
+                        carbonImpact: '0.1 kg CO2',
+                        alternatives: [
+                            { name: 'Unpackaged Soap', description: 'Buy from zero-waste stores', ecoScore: 10, ecoImprovement: 15 },
+                            { name: 'DIY Soap Kit', description: 'Make your own sustainably', ecoScore: 9, ecoImprovement: 20 }
+                        ]
+                    },
+                    {
+                        barcode: '5449000131427',
+                        name: 'Coca Cola 500ml',
+                        ecoScore: 4,
+                        sustainability: 'Sugary beverage, plastic packaging, significant water usage',
+                        packaging: 'Aluminum can or plastic bottle',
+                        carbonImpact: '1.2 kg CO2 per bottle',
+                        alternatives: [
+                            { name: 'Natural Sparkling Water', description: 'Healthier, eco-friendly option', ecoScore: 8, ecoImprovement: 50 },
+                            { name: 'Homemade Smoothie', description: 'Blend fresh fruits, zero packaging', ecoScore: 9, ecoImprovement: 55 }
+                        ]
+                    },
+                    {
+                        barcode: '8001233007891',
+                        name: 'Organic Pasta (Wheat)',
+                        ecoScore: 7,
+                        sustainability: 'Organic farming reduces chemical usage',
+                        packaging: 'Recyclable cardboard box',
+                        carbonImpact: '0.8 kg CO2',
+                        alternatives: [
+                            { name: 'Lentil Pasta', description: 'Higher protein, lower carbon', ecoScore: 8, ecoImprovement: 25 },
+                            { name: 'Rice Noodles (Bulk)', description: 'Buy in bulk, minimal packaging', ecoScore: 8, ecoImprovement: 30 }
+                        ]
+                    }
+                ],
+
+                init() {
+                    this.loadUserAchievements();
+                },
+
+                scanProduct() {
+                    if (!this.scanner.input.trim()) return;
+
+                    // Find product in database
+                    const product = this.productDatabase.find(p => 
+                        p.barcode === this.scanner.input || 
+                        p.name.toLowerCase().includes(this.scanner.input.toLowerCase())
+                    );
+
+                    if (product) {
+                        this.scanner.currentProduct = { ...product };
+                        
+                        // Add to recent scans
+                        const alreadyExists = this.scanner.recentScans.find(s => s.barcode === product.barcode);
+                        if (!alreadyExists) {
+                            this.scanner.recentScans.unshift(product);
+                        }
+                        
+                        // Add to scan history
+                        this.scanHistory.unshift({
+                            name: product.name,
+                            date: new Date().toLocaleDateString(),
+                            ecoScore: product.ecoScore,
+                            barcode: product.barcode
+                        });
+
+                        this.scanner.input = '';
+                    } else {
+                        alert('Product not found in database. Try another barcode or name.');
+                    }
+                },
+
+                selectProductFromRecent(scan) {
+                    const product = this.productDatabase.find(p => p.barcode === scan.barcode);
+                    if (product) {
+                        this.scanner.currentProduct = { ...product };
+                    }
+                },
+
+                addToPantry(product) {
+                    const item = {
+                        name: product.name,
+                        barcode: product.barcode,
+                        ecoRating: product.ecoScore,
+                        dateAdded: new Date().toLocaleDateString(),
+                        expiryDate: this.calculateExpiryDate()
+                    };
+                    this.pantryItems.push(item);
+                    alert(`✅ ${product.name} added to pantry!`);
+                },
+
+                removePantryItem(index) {
+                    const item = this.pantryItems[index];
+                    this.pantryItems.splice(index, 1);
+                },
+
+                filteredPantryItems() {
+                    let items = this.pantryItems;
+                    
+                    if (this.pantry.searchQuery) {
+                        items = items.filter(item => 
+                            item.name.toLowerCase().includes(this.pantry.searchQuery.toLowerCase())
+                        );
+                    }
+
+                    if (this.pantry.sortBy === 'date') {
+                        items.sort((a, b) => new Date(b.dateAdded) - new Date(a.dateAdded));
+                    } else {
+                        items.sort((a, b) => a.name.localeCompare(b.name));
+                    }
+
+                    return items;
+                },
+
+                calculateExpiryDate() {
+                    const date = new Date();
+                    date.setDate(date.getDate() + Math.floor(Math.random() * 30) + 7);
+                    return date.toLocaleDateString();
+                },
+
+                isExpiringSoon(expiryDate) {
+                    const expiry = new Date(expiryDate);
+                    const today = new Date();
+                    const daysUntilExpiry = Math.ceil((expiry - today) / (1000 * 60 * 60 * 24));
+                    return daysUntilExpiry <= 3 && daysUntilExpiry > 0;
+                },
+
+                countExpiringItems() {
+                    return this.pantryItems.filter(item => this.isExpiringSoon(item.expiryDate)).length;
+                },
+
+                calculateAveragePantryEcoScore() {
+                    if (this.pantryItems.length === 0) return 0;
+                    const sum = this.pantryItems.reduce((acc, item) => acc + item.ecoRating, 0);
+                    return sum / this.pantryItems.length;
+                },
+
+                calculateEcoScore() {
+                    if (this.scanHistory.length === 0) return 0;
+                    const sum = this.scanHistory.reduce((acc, item) => acc + item.ecoScore, 0);
+                    return Math.round((sum / this.scanHistory.length) * 10);
+                },
+
+                upgradeToPremium() {
+                    this.userProfile.isPremium = true;
+                    this.loadUserAchievements();
+                    alert('🎉 Welcome to Premium! You now have access to advanced analytics and personalized recommendations.');
+                },
+
+                downgradeToPremium() {
+                    if (confirm('Are you sure? You will lose access to premium features.')) {
+                        this.userProfile.isPremium = false;
+                        this.userProfile.achievements = [];
+                        alert('You have been downgraded to the free plan.');
+                    }
+                },
+
+                loadUserAchievements() {
+                    if (this.userProfile.isPremium) {
+                        this.userProfile.achievements = [
+                            { id: 1, icon: '🌱', name: 'Eco Starter', description: 'Scanned 5 products' },
+                            { id: 2, icon: '♻️', name: 'Recycler', description: 'Added 10 items to pantry' },
+                            { id: 3, icon: '💚', name: 'Green Lover', description: 'Achieved 7+ eco score' },
+                            { id: 4, icon: '🌍', name: 'Planet Saver', description: 'Saved 5kg CO2' }
+                        ];
+                    }
+                },
+
+                calculateCarbonSaved() {
+                    return (this.scanHistory.length * 0.5).toFixed(1);
+                },
+
+                calculateSustainabilityRating() {
+                    return Math.min(95, 60 + (this.pantryItems.length * 2) + (this.calculateEcoScore()));
+                },
+
+                generateWeeklyTrend() {
+                    return [75, 78, 81, 79, 85, 88, 90];
+                },
+
+                calculatePersonalizedRecommendations() {
+                    const recommendations = [];
+                    
+                    if (this.calculateAveragePantryEcoScore() < 6) {
+                        recommendations.push({
+                            title: '🌿 Swap to Eco-Friendly Products',
+                            description: 'Your current items have lower eco-scores. Consider switching to sustainable alternatives.',
+                            impact: '+15% sustainability'
+                        });
+                    }
+
+                    if (this.countExpiringItems() > 0) {
+                        recommendations.push({
+                            title: '⏰ Use Items Before Expiry',
+                            description: `You have ${this.countExpiringItems()} items expiring soon. Plan meals to reduce waste.`,
+                            impact: 'Save 2kg food waste'
+                        });
+                    }
+
+                    if (this.scanHistory.length < 5) {
+                        recommendations.push({
+                            title: '📱 Scan More Products',
+                            description: 'Build your eco profile by scanning more items. This helps us give better recommendations.',
+                            impact: 'Better insights'
+                        });
+                    }
+
+                    recommendations.push({
+                        title: '🚴 Go Car-Free Day',
+                        description: 'Try cycling or public transport once this week to reduce your carbon footprint.',
+                        impact: '-5kg CO2'
+                    });
+
+                    recommendations.push({
+                        title: '🏪 Shop Local',
+                        description: 'Visit local farmers markets to reduce packaging waste and support your community.',
+                        impact: '-3kg CO2'
+                    });
+
+                    return recommendations;
+                }
+            };
+        }
+    </script>
+</body>
+</html>
